@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          # Tes memakai node:test dan type stripping bawaan Node untuk
+          # mengimpor modul TypeScript di lib/ tanpa dependensi tambahan.
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check:text-integrity
+      - run: npm run lint
+      - run: npm test
